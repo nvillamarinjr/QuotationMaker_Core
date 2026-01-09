@@ -1,0 +1,421 @@
+﻿<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QM | Dashboard</title>
+    <link rel="icon" type="image/png" href="~/Content/img/edtech.png" />
+    <link href="~/font/bootstrap-icons.css" rel="stylesheet" />
+    <link href="~/iziToast-master/dist/css/iziToast.min.css" rel="stylesheet" />
+    <link href="~/css/select2.min.css" rel="stylesheet" />
+    <link href="~/src/select2-bootstrap4.min.css" rel="stylesheet" />
+    <link href="~/datatables/datatables.min.css" rel="stylesheet" />
+</head>
+
+<body>
+    <style>
+
+        /* ✅ Make select2 container behave like a Bootstrap input */
+        .select2-container--default .select2-selection--single {
+            height: calc(2.25rem + 2px);
+            border: 1px solid #ced4da;
+            border-radius: 0.375rem;
+            display: flex;
+            align-items: center;
+        }
+
+            /* ✅ Truncate selected text based on container width */
+            .select2-container--default .select2-selection--single .select2-selection__rendered {
+                display: block;
+                width: 100%;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                padding-right: 1.5rem; /* space for the dropdown arrow */
+            }
+
+        .dataTables_empty {
+            text-align: center !important;
+        }
+
+        label {
+            font-weight: bold;
+        }
+
+        .select2-container--bootstrap4 .select2-selection__rendered {
+            display: block !important;
+            width: 100% !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+            white-space: nowrap !important;
+        }
+
+        .modal-body {
+            position: relative;
+            -ms-flex: 1 1 auto;
+            flex: 1 1 auto;
+            padding: 17% !important;
+            padding-top: 5% !important;
+            padding-bottom: 5% !important;
+        }
+    </style>
+
+    <div class="container-fluid mt-6">
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title mb-0 text-dark" style="font-weight: bold; font-size:20px;">Quotation Details</h2>
+                    </div>
+                    <div class="row justify-content-center mt-4">
+                        <!-- Left Column -->
+                        <div class="col-md-5">
+                            <div class="mb-3 row">
+                                <label class="col-sm-4 col-form-label">Quotation #:</label>
+                                <div class="col-sm-8">
+                                    <input type="text" class="form-control" id="quotationnum" placeholder="Enter Quotation #" readonly>
+                                </div>
+                            </div>
+
+                            <div class="mb-3 row">
+                                <label class="col-sm-4 col-form-label">Quotation Date:</label>
+                                <div class="col-sm-8">
+                                    <input type="text" id="quotationdate" class="form-control" readonly>
+                                </div>
+                            </div>
+
+                            <div class="mb-3 row">
+                                <label class="col-sm-4 col-form-label">Change Validity:</label>
+                                <div class="col-sm-8">
+                                    <select id="changevalidity" class="form-select">
+                                        <option value="">Select validity...</option>
+                                        <option value="3">3 Months</option>
+                                        <option value="6">6 Months</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="mb-3 row">
+                                <label class="col-sm-4 col-form-label">Validity:</label>
+                                <div class="col-sm-8">
+                                    <input type="text" class="form-control" id="validity" placeholder="N/A" readonly>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row justify-content-center mt-4">
+                        <!-- Left Column -->
+                        <div class="col-md-5">
+                            <div class="mb-3 row">
+                                <label class="col-sm-4 col-form-label">JR/Reference #:</label>
+                                <div class="col-sm-8">
+                                    <input type="text" class="form-control" placeholder="Enter JR Number">
+                                </div>
+                            </div>
+
+                            <div class="mb-3 row">
+                                <label class="col-sm-4 col-form-label">Requestor:</label>
+                                <div class="col-sm-8">
+                                    <select id="requestor" class="form-select">
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="mb-3 row">
+                                <label class="col-sm-4 col-form-label">Department:</label>
+                                <div class="col-sm-8">
+                                    <input type="text" id="department" class="form-control" placeholder="N/A" readonly>
+                                </div>
+                            </div>
+
+                            <div class="mb-3 row">
+                                <label class="col-sm-4 col-form-label">Local No:</label>
+                                <div class="col-sm-8">
+                                    <input type="text" class="form-control" id="localnum" placeholder="N/A" readonly>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Column -->
+                        <div class="col-md-5">
+                            <div class="mb-3 row">
+                                <label class="col-sm-4 col-form-label">Quotation to:</label>
+                                <div class="col-sm-8">
+                                    <textarea class="form-control" id="quotationTo" rows="2" placeholder="..."></textarea>
+                                </div>
+                            </div>
+
+                            <div class="mb-3 row">
+                                <label class="col-sm-4 col-form-label">Attention:</label>
+                                <div class="col-sm-8">
+                                    <input type="text" id="attention" class="form-control" placeholder="N/A">
+                                </div>
+                            </div>
+
+                            <div class="mb-3 row">
+                                <label class="col-sm-4 col-form-label">Thru:</label>
+                                <div class="col-sm-8">
+                                    <input type="text" id="thru" class="form-control" placeholder="N/A">
+                                </div>
+                            </div>
+
+                            <div class="mb-3 row">
+                                <label class="col-sm-4 col-form-label">Subject:</label>
+                                <div class="col-sm-8">
+                                    <textarea class="form-control" id="subject" rows="1" placeholder="Enter a subject..."></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container-fluid mt-0">
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title mb-0 text-dark" style="font-weight: bold; font-size:20px;">List of Items</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="text-end">
+                            <button type="button" class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#itemModal">
+                                <i class="bi bi-plus-circle-fill"></i>
+                                Add Item
+                            </button>
+                        </div>
+
+                        <table id="itemTable" class="table table-bordered table-striped">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Item Description</th>
+                                    <th>Qty</th>
+                                    <th>Unit</th>
+                                    <th>Rate</th>
+                                    <th>Amount</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            </tbody>
+                        </table>
+
+                        <div class="input-group col-md-3 mb-2">
+                            <span class="input-group-text" id="inputGroup-sizing-default">Sub Total:</span>
+                            <input type="text" class="form-control" id="totalitemsamount" aria-label="Sizing example input" aria-describedby="inputGroup-sizing-default" placeholder="N/A" readonly>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container-fluid mt-0">
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title mb-0 text-dark" style="font-weight: bold; font-size:20px;">Labor Description</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="text-end">
+                            <button type="button" class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#laborModal">
+                                <i class="bi bi-plus-circle-fill"></i>
+                                Add Labor
+                            </button>
+                        </div>
+
+                        <table id="laborTable" class="table table-bordered table-striped">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Labor Description</th>
+                                    <th>Count</th>
+                                    <th>Working Day</th>
+                                    <th>Rate</th>
+                                    <th>Amount</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            </tbody>
+                        </table>
+
+                        <div class="input-group col-md-3 mb-2">
+                            <span class="input-group-text" id="inputGroup-sizing-default">Sub Total:</span>
+                            <input type="text" class="form-control" id="totallaboramount" aria-label="Sizing example input" aria-describedby="inputGroup-sizing-default" placeholder="N/A" readonly>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="container-fluid mt-0">
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title mb-0 text-dark" style="font-weight: bold; font-size:20px;">Total Amounts</h2>
+                    </div>
+                    <div class="card-body">
+
+                        <div class="row justify-content-center mt-4">
+                            <!-- Left Column -->
+                            <div class="col-md-5">
+                                <div class="mb-2 row">
+                                    <label class="col-sm-4 col-form-label">Materials Sub Total:</label>
+                                    <div class="col-sm-8">
+                                        <input type="text" id="materialtotal" class="form-control" placeholder="N/A" readonly>
+                                    </div>
+                                </div>
+
+                                <div class="mb-2 row">
+                                    <label class="col-sm-4 col-form-label">Labor Sub Total:</label>
+                                    <div class="col-sm-8">
+                                        <input type="text" id="labortotal" class="form-control" placeholder="N/A" readonly>
+                                    </div>
+                                </div>
+
+                                <div class="mb-2 row">
+                                    <label class="col-sm-4 col-form-label">Vat:</label>
+                                    <div class="col-sm-8">
+                                        <input type="text" id="vat" class="form-control" placeholder="N/A" readonly>
+                                    </div>
+                                </div>
+
+                                <div class="mb-2 row">
+                                    <label class="col-sm-4 col-form-label">Total:</label>
+                                    <div class="col-sm-8">
+                                        <input type="text" id="totalamounts" class="form-control" placeholder="N/A" readonly>
+                                    </div>
+                                </div>
+                                <div class="mb-2 row">
+                                    <label class="col-sm-4 col-form-label">Total in words:</label>
+                                    <label class="ml-1" id="inWords" style="display:block;margin-top:10px;font-weight:bold;color:red;"></label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="text-center mt-0 mb-4">
+        <button type="button" id="generateQuotation" class="btn btn-success">
+            <i class="bi bi-check-circle-fill"></i>
+            Generate Quotation
+        </button>
+    </div>
+
+    <!-- MODAL -->
+    <div class="modal fade" id="itemModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h1 class="modal-title fs-3" id="exampleModalLabel">Add Item</h1>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body d-flex justify-content-center">
+                    <form>
+                        <div class="input-group mb-2">
+                            <span class="input-group-text" id="inputGroup-sizing-default">Item:</span>
+                            <select id="item" class="form-select">
+                            </select>
+                        </div>
+
+                        <div class="input-group mb-2">
+                            <span class="input-group-text" id="inputGroup-sizing-default">Unit:</span>
+                            <select id="unit" class="form-select">
+                                <option value="">Select a unit...</option>
+                                <option value="pcs">pcs</option>
+                                <option value="meters">meters</option>
+                                <option value="pack">pack</option>
+                                <option value="pack">box</option>
+                                <option value="pack">set</option>
+                                <option value="pack">roll</option>
+                                <option value="pack">core</option>
+                            </select>
+                        </div>
+
+                        <div class="input-group mb-2">
+                            <span class="input-group-text" id="inputGroup-sizing-default">Quantity:</span>
+                            <input type="number" class="form-control" id="quantity" aria-label="Sizing example input" aria-describedby="inputGroup-sizing-default" value="1" min="1" disabled>
+                        </div>
+
+                        <div class="input-group mb-2">
+                            <span class="input-group-text" id="inputGroup-sizing-default">Rate:</span>
+                            <input type="text" class="form-control" id="rate" aria-label="Sizing example input" aria-describedby="inputGroup-sizing-default" placeholder="N/A" readonly>
+                        </div>
+
+                        <div class="input-group mb-2">
+                            <span class="input-group-text" id="inputGroup-sizing-default">Total Amount:</span>
+                            <input type="text" class="form-control" id="totalamount" aria-label="Sizing example input" aria-describedby="inputGroup-sizing-default" placeholder="N/A" readonly>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer d-flex justify-content-center">
+                    <button type="button" id="addItemModal" class="btn btn-success">Add</button>
+                    <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- labor -->
+    <div class="modal fade" id="laborModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h1 class="modal-title fs-3" id="exampleModalLabel">Add Labor</h1>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body d-flex justify-content-center">
+                    <form>
+                        <div class="input-group mb-2">
+                            <span class="input-group-text" id="inputGroup-sizing-default">Description:</span>
+                            <select id="desc" class="form-select" style="width: 50%;">
+                            </select>
+                        </div>
+
+                        <div class="input-group mb-2">
+                            <span class="input-group-text" id="inputGroup-sizing-default">Working Day:</span>
+                            <input type="text" class="form-control" id="work" aria-label="Sizing example input" aria-describedby="inputGroup-sizing-default" value="lot" placeholder="Enter data...">
+                        </div>
+
+                        <div class="input-group mb-2">
+                            <span class="input-group-text" id="inputGroup-sizing-default">Count:</span>
+                            <input type="number" class="form-control" id="count" aria-label="Sizing example input" aria-describedby="inputGroup-sizing-default" value="1" min="1" disabled>
+                        </div>
+
+                        <div class="input-group mb-2">
+                            <span class="input-group-text" id="inputGroup-sizing-default">Rate:</span>
+                            <input type="text" class="form-control" id="laborrate" aria-label="Sizing example input" aria-describedby="inputGroup-sizing-default" placeholder="N/A" readonly>
+                        </div>
+
+                        <div class="input-group mb-2">
+                            <span class="input-group-text" id="inputGroup-sizing-default">Total Amount:</span>
+                            <input type="text" class="form-control" id="totallabor" aria-label="Sizing example input" aria-describedby="inputGroup-sizing-default" placeholder="N/A" readonly>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer d-flex justify-content-center">
+                    <button type="button" class="btn btn-success" id="addLaborModal">Add</button>
+                    <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+<script src="~/Scripts/jquery-3.4.1.js"></script>
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+<script src="~/Scripts/select2.min.js"></script>
+<script src="~/iziToast-master/dist/js/iziToast.min.js"></script>
+<script src="~/Scripts/quotation/SignOut.js"></script>
+<script src="~/datatables/datatables.min.js"></script>
+<script src="~/Scripts/quotation/Dashboard.js"></script>
