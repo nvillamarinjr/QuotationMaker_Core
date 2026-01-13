@@ -25,14 +25,22 @@ namespace QuotationMaker.Controllers
 
             bool isValid = _dal.ValidateUser(request.username, request.password);
 
-            if (isValid)
-            {
-                string fullName = _dal.GetUserName(request.username);
-                HttpContext.Session.SetString("FullName", fullName);
-                return Json(new { success = true, fullName = fullName });
-            }
+            if (!isValid)
+                return Json(new { success = false });
 
-            return Json(new { success = false, error = "Invalid username or password" });
+            bool isAdmin = _dal.GetUserName(request.username, out string fullName);
+
+            // Server-side protection
+            HttpContext.Session.SetString("IsAdmin", isAdmin.ToString());
+            HttpContext.Session.SetString("Name", fullName);
+
+            return Json(new
+            {
+                success = true,
+                fullName = fullName,
+                isAdmin = isAdmin
+            });
         }
+
     }
 }

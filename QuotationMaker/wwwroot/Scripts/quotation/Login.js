@@ -44,6 +44,8 @@ $('#quotationLogin').on('click', function () {
 
             if (data.success) {
                 localStorage.setItem("isLoggedIn", "true");
+                localStorage.setItem("fullName", data.fullName);
+                localStorage.setItem("IsAdmin", data.isAdmin);
 
                 Toast.fire({
                     icon: "success",
@@ -53,7 +55,6 @@ $('#quotationLogin').on('click', function () {
 
             setTimeout(() => {
                 window.location.href = "/Home/Dashboard";
-               /* $("#lblusername").text(data.fullName);*/
             }, 1000);
 
             } else {

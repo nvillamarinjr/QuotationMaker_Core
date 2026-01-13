@@ -115,7 +115,7 @@
                                             <span class="align-middle ms-2 p-0">Generate Quotation</span>
                                         </a>
                                     </li>
-                                    <li class="sidebar-item">
+                                    <li class="sidebar-item" id="adminMenu">
                                         <a class="sidebar-link d-flex align-items-center" href="@Url.Action("Admin","Home")">
                                             <i class="bi bi-person-circle"></i>
                                             <span class="align-middle ms-2 p-0">Admin Settings</span>
@@ -156,8 +156,8 @@
 
             <!-- Right side -->
             <div class="d-flex align-items-center ms-auto">
-                <span class="navbar-text fw-semibold">
-                    Welcome, @ViewBag.FullName    
+                <i class="bi bi-person-circle align-self-center mr-2"></i>
+                <span class="navbar-text fw-semibold text-dark" id="lblFullName">
                 </span>
             </div>
         </nav>
@@ -208,6 +208,18 @@
         }
         setInterval(updateDateTime, 1000);
         updateDateTime();
+
+        const fullName = localStorage.getItem("fullName");
+        const isAdmin = localStorage.getItem("IsAdmin") === "true";
+
+        if (fullName) {
+            document.getElementById("lblFullName").innerText = "Welcome, " + fullName;
+        }
+
+        if (!isAdmin) {
+            const adminMenu = document.getElementById("adminMenu");
+            if (adminMenu) adminMenu.style.display = "none";
+        }
     </script>
 
 </body>

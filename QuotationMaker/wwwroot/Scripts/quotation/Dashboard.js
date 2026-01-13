@@ -274,20 +274,31 @@
     var table = $('#itemTable').DataTable();
     var labortable = $('#laborTable').DataTable();
 
+    function toNumber(value) {
+        if (!value) return 0;
+        return parseFloat(
+            value.toString().replace(/[^0-9.-]/g, '')
+        ) || 0;
+    }
 
-    // When the "Add" button inside the modal is clicked
+    function normalize(text) {
+        return text
+            .toString()
+            .replace(/\s+/g, ' ')
+            .trim()
+            .toLowerCase();
+    }
+
+
     $('#addItemModal').on('click', function () {
 
-        // Get values from input fields
-        var item = $('#item option:selected').text();
-        var qty = $('#quantity').val();
+        var item = $('#item option:selected').text().trim();
+        var qty = toNumber($('#quantity').val());
         var unit = $('#unit').val();
-        var rate = $('#rate').val();
-        var amount = $('#totalamount').val();
+        var rate = toNumber($('#rate').val());
+        var amount = toNumber($('#totalamount').val());
 
-        // Validation check
-        if (!item || !unit || !qty || !rate || !amount) {
-            //alert('Please complete all fields before adding.');
+        if (!item || !unit || qty <= 0 || rate <= 0 || amount <= 0) {
             iziToast.warning({
                 title: 'Warning',
                 message: 'Please complete all fields before adding.',
@@ -295,41 +306,63 @@
             return;
         }
 
-        // Add data to DataTable
-        table.row.add([
-            item,
-            qty,
-            unit,
-            rate,
-            amount,
-            '<button class="btn btn-danger btn-sm deleteBtn"><i class="bi bi-trash3-fill"></i> Delete</button>'
-        ]).draw(false);
+        var isUpdated = false;
+
+        table.rows().every(function () {
+            var data = this.data();
+
+            var existingQty = toNumber(data[1]);
+
+            if (data[0] === item) {
+                var newQty = existingQty + qty;
+                var newAmount = newQty * rate;
+
+                this.data([
+                    item,
+                    newQty,
+                    unit,
+                    rate.toLocaleString('en-US', { minimumFractionDigits: 2 }),
+                    newAmount.toLocaleString('en-US', { minimumFractionDigits: 2 }),
+                    data[5]
+                ]).draw(false);
+
+                isUpdated = true;
+                return false;
+            }
+        });
+
+        if (!isUpdated) {
+            table.row.add([
+                item,
+                qty,
+                unit,
+                rate.toLocaleString('en-US', { minimumFractionDigits: 2 }),
+                amount.toLocaleString('en-US', { minimumFractionDigits: 2 }),
+                '<button class="btn btn-danger btn-sm deleteBtn"><i class="bi bi-trash3-fill"></i> Delete</button>'
+            ]).draw(false);
+        }
 
         calculateItemTotal();
 
-        // Reset modal inputs
         $('#item').val('').trigger('change');
         $('#unit').val('').trigger('change');
         $('#quantity').val(1).prop('disabled', true);
         $('#rate').val('');
         $('#totalamount').val('');
 
-        // Close modal
         $('#exampleModal').modal('hide');
     });
 
+
     $('#addLaborModal').on('click', function () {
 
-        // Get values from input fields
-        var desc = $('#desc option:selected').text();
+        var desc = normalize($('#desc option:selected').text());
         var work = $('#work').val();
-        var count = $('#count').val();
-        var rate = $('#laborrate').val();
-        var amount = $('#totallabor').val();
+        var count = toNumber($('#count').val());
+        var rate = toNumber($('#laborrate').val());
+        var amount = toNumber($('#totallabor').val());
 
-        // Validation check
-        if (!desc || !work || !count || !rate || !amount) {
-            //alert('Please complete all fields before adding.');
+        if (!desc || !work || count <= 0 || rate <= 0 || amount <= 0) {
             iziToast.warning({
                 title: 'Warning',
                 message: 'Please complete all fields before adding.',
@@ -337,28 +370,56 @@
             return;
         }
 
-        // Add data to DataTable
-        labortable.row.add([
-            desc,
-            count,
-            work,
-            rate,
-            amount,
-            '<button class="btn btn-danger btn-sm deleteLaborBtn"><i class="bi bi-trash3-fill"></i> Delete</button>'
-        ]).draw(false);
+        var foundRow = null;
+
+        // 🔍 FIND existing row
+        labortable.rows().every(function () {
+            var data = this.data();
+
+            if (normalize(data[0]) === desc) {
+                foundRow = this;
+                return false; // STOP LOOP
+            }
+        });
+
+        if (foundRow) {
+            // 🔄 OVERWRITE existing row
+            var oldCount = toNumber(foundRow.data()[1]);
+            var newCount = oldCount + count;
+            var newAmount = newCount * rate;
+
+            foundRow.data([
+                $('#desc option:selected').text(), // original text
+                newCount,
+                work,
+                rate.toLocaleString('en-US', { minimumFractionDigits: 2 }),
+                newAmount.toLocaleString('en-US', { minimumFractionDigits: 2 }),
+                foundRow.data()[5]
+            ]).draw(false);
+
+        } else {
+            // ➕ ADD only if not exists
+            labortable.row.add([
+                $('#desc option:selected').text(),
+                count,
+                work,
+                rate.toLocaleString('en-US', { minimumFractionDigits: 2 }),
+                amount.toLocaleString('en-US', { minimumFractionDigits: 2 }),
+                '<button class="btn btn-danger btn-sm deleteLaborBtn"><i class="bi bi-trash3-fill"></i> Delete</button>'
+            ]).draw(false);
+        }
 
         calculateLaborTotal();
 
-        // Reset modal inputs
+        // Reset
         $('#desc').val('').trigger('change');
-        //$('#work').val('');
         $('#count').val(1).prop('disabled', true);
         $('#laborrate').val('');
         $('#totallabor').val('');
 
-        // Close modal
         $('#exampleModal').modal('hide');
     });
+
 
     $('#itemTable tbody').on('click', '.deleteBtn', function () {
         table.row($(this).parents('tr')).remove().draw();

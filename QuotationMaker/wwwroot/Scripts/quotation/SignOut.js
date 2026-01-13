@@ -1,6 +1,8 @@
 ﻿function logout() {
-    localStorage.removeItem("isLoggedIn");
+    //HttpContext.Session.Clear();
     sessionStorage.clear();
+    localStorage.removeItem("isLoggedIn");
+    localStorage.removeItem("fullName");
 
     iziToast.show({
         theme: 'dark',

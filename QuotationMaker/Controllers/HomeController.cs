@@ -21,7 +21,7 @@ namespace QuotationMaker.Controllers
 
         public IActionResult Dashboard()
         {
-            ViewBag.FullName = HttpContext.Session.GetString("FullName");
+            //ViewBag.FullName = HttpContext.Session.GetString("FullName");
             return View();
         }
 

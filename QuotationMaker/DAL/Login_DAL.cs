@@ -1,5 +1,6 @@
 ﻿using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Configuration;
+using System;
 using System.Data;
 
 namespace QuotationMaker.DAL
@@ -28,15 +29,28 @@ namespace QuotationMaker.DAL
             return result == 1;
         }
 
-        public string GetUserName(string username)
+        public bool GetUserName(string username, out string fullName)
         {
+
+            fullName = string.Empty;
+
             using SqlConnection con = new SqlConnection(_connectionString);
             using SqlCommand cmd = new SqlCommand("spr_UsersName", con);
+
             cmd.CommandType = CommandType.StoredProcedure;
             cmd.Parameters.AddWithValue("@Username", username);
 
+
             con.Open();
-            return cmd.ExecuteScalar()?.ToString();
+            using SqlDataReader reader = cmd.ExecuteReader();
+
+            if (reader.Read())
+            {
+                fullName = reader["Name"].ToString();
+                return Convert.ToInt32(reader["IsAdmin"]) == 1;
+            }
+
+            return false;
         }
     }
 }
